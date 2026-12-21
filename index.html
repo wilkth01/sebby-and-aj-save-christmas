@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sebby &amp; AJ Save Christmas!</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="Sebby and AJ Save Christmas platformer game"></canvas>
+
+    <!-- Top HUD Bar (shown during gameplay) -->
+    <div id="hud" class="hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="hud-pill chapter-pill" id="hud-chapter">Chapter 1: Johnny's Starry Trail</div>
+        <div class="hud-pill stat-pill" title="Presents Rescued">
+          <span class="pill-icon">🎁</span>
+          <span id="hud-presents">0</span>
+        </div>
+        <div class="hud-pill stat-pill" title="Gold Stars">
+          <span class="pill-icon">⭐</span>
+          <span id="hud-stars">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center hidden" id="boss-bar-wrap">
+        <div class="boss-label">🎩 George's Present-Snatcher</div>
+        <div class="boss-bar-track">
+          <div class="boss-bar-fill" id="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="hud-btn swap-btn" id="btn-swap-hero" type="button" title="Switch leading superhero (Tab or C)">
+          <span id="swap-hero-label">⚡ Sebby Leading</span>
+        </button>
+        <button class="hud-btn" id="btn-touch-toggle" type="button" title="Show or hide on-screen buttons">🎮</button>
+        <button class="hud-btn" id="btn-voice-toggle" type="button" title="Toggle story voice read-aloud">🗣️</button>
+        <button class="hud-btn" id="btn-music-toggle" type="button" title="Toggle Christmas music &amp; sound">🔊</button>
+        <button class="hud-btn" id="btn-home" type="button" title="Back to title screen">🏠</button>
+      </div>
+    </div>
+
+    <!-- Storybook Speech Bubble Banner (non-blocking, cheerful!) -->
+    <div id="story-banner" class="hidden" role="status">
+      <div class="story-avatar-wrap">
+        <img id="story-avatar" src="" alt="" />
+      </div>
+      <div class="story-text-wrap">
+        <div class="story-speaker" id="story-speaker">Johnny the Elf</div>
+        <div class="story-line" id="story-line">Sebby &amp; AJ! George took the presents!</div>
+      </div>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-screen" class="overlay-screen">
+      <div class="title-card">
+        <div class="title-badge">✨ A Christmas Superhero Adventure ✨</div>
+        <h1 class="game-title">
+          <span class="title-sebby">Sebby</span>
+          <span class="title-amp">&amp;</span>
+          <span class="title-aj">AJ</span>
+          <span class="title-sub">Save Christmas!</span>
+        </h1>
+
+        <div class="cast-parade" aria-hidden="true">
+          <img src="assets/sprites/elf.png" alt="Johnny the Elf" class="cast-mini cast-float-1" />
+          <img src="assets/sprites/fox.png" alt="Arctic Fox" class="cast-mini cast-float-2" />
+          <img src="assets/sprites/ollie.png" alt="Ollie" class="cast-mini cast-float-3" />
+          <img src="assets/sprites/sebby.png" alt="Sebby" class="cast-hero cast-hero-sebby" />
+          <img src="assets/sprites/aj.png" alt="AJ" class="cast-hero cast-hero-aj" />
+          <img src="assets/sprites/aristotle.png" alt="Aristotle" class="cast-mini cast-float-2" />
+          <img src="assets/sprites/grammy.png" alt="Grammy" class="cast-mini cast-float-1" />
+          <img src="assets/sprites/poppop.png" alt="Pop Pop Wilk" class="cast-mini cast-float-3" />
+        </div>
+
+        <p class="title-tagline">
+          Team up with Johnny the Elf, Arctic Fox, Ollie, Aristotle, Grammy &amp; Pop Pop Wilk to stop silly George!
+        </p>
+
+        <div class="mode-buttons">
+          <button id="btn-start-1p" class="big-btn btn-primary" type="button">
+            <span class="btn-emoji">🦸‍♂️</span>
+            <span class="btn-text">
+              <strong>1 Player Adventure</strong>
+              <small>Sebby &amp; AJ team up! (Arrows / WASD + Space)</small>
+            </span>
+          </button>
+          <button id="btn-start-2p" class="big-btn btn-secondary" type="button">
+            <span class="btn-emoji">⚡⭐</span>
+            <span class="btn-text">
+              <strong>2 Players Together!</strong>
+              <small>Sebby: Arrows + Space &nbsp;|&nbsp; AJ: W A D + E</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="controls-legend">
+          <span><strong>⚡ Sebby Power:</strong> Shift / Enter (Lightning Dash)</span>
+          <span><strong>⭐ AJ Power:</strong> E / Q (Star Bounce)</span>
+          <span><strong>🔄 Swap Hero (1P):</strong> C or Tab</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Screen Overlay -->
+    <div id="victory-screen" class="overlay-screen hidden">
+      <div class="victory-card">
+        <div class="victory-ribbon">🎄 CHRISTMAS IS SAVED! 🎄</div>
+        <h2 class="victory-title">Merry Christmas, Sebby &amp; AJ!</h2>
+        <p class="victory-subtitle">
+          You stopped silly George and brought back every present with help from the whole family!
+        </p>
+
+        <div class="victory-stats">
+          <div class="v-stat">
+            <div class="v-stat-icon">🎁</div>
+            <div class="v-stat-num" id="victory-presents">0</div>
+            <div class="v-stat-label">Presents Rescued</div>
+          </div>
+          <div class="v-stat">
+            <div class="v-stat-icon">⭐</div>
+            <div class="v-stat-num" id="victory-stars">0</div>
+            <div class="v-stat-label">Gold Stars</div>
+          </div>
+          <div class="v-stat">
+            <div class="v-stat-icon">🏆</div>
+            <div class="v-stat-num">SUPER!</div>
+            <div class="v-stat-label">Hero Rank</div>
+          </div>
+        </div>
+
+        <div class="victory-actions">
+          <button id="btn-firework" class="big-btn btn-gold" type="button">
+            <span class="btn-emoji">🎆</span>
+            <span class="btn-text"><strong>Launch Fireworks!</strong><small>Click or press Space!</small></span>
+          </button>
+          <button id="btn-play-again" class="big-btn btn-primary" type="button">
+            <span class="btn-emoji">🎄</span>
+            <span class="btn-text"><strong>Play Again!</strong><small>Another Christmas adventure</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional On-Screen Touch / Click Controls for Kindergarteners on Tablets -->
+    <div id="touch-controls" class="hidden" aria-label="Touch game controls">
+      <div class="touch-left">
+        <button class="touch-btn" data-key="left" type="button" aria-label="Move Left">◀</button>
+        <button class="touch-btn" data-key="right" type="button" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button class="touch-btn touch-power" data-key="power" type="button" aria-label="Super Power">⚡</button>
+        <button class="touch-btn touch-jump" data-key="jump" type="button" aria-label="Jump">⬆</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
